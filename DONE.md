@@ -13,7 +13,7 @@ Every Monday, a 60-person home services company's office manager exports applica
 - Verified on normal, messy, empty, reordered/extra-column, and 10,000+ row CSVs.
 
 ## 2. "Stuck" Rules (Configurable Defaults)
-All time thresholds are evaluated against an explicit **as-of date** (defaults to today; overridable via `--as-of YYYY-MM-DD` or the UI date picker so historical exports like Nov 2026 are reproducible).
+All time thresholds are evaluated against an explicit **as-of date** (defaults to today; overridable via `--as-of YYYY-MM-DD` or the UI date picker so historical exports like Nov 2026 are reproducible). Because an old export evaluated against today makes nearly everything look stuck, the report always shows the **latest Status Date in the file**, and the UI offers a one-click button to set the as-of date to the day after it (e.g. `2026-12-01` for `sample.csv`).
 
 | Status (case-insensitive) | Stuck Rule (Default) | Why Stuck | Suggested Next Action |
 |---|---|---|---|
@@ -35,9 +35,12 @@ All time thresholds are evaluated against an explicit **as-of date** (defaults t
 - **Duplicates vs. multi-job applicants:** Identity key is `(normalized_email, normalized_job_title)`.
   - **Exact duplicates** (same email, job, status, date — e.g., Hana Lee rows 5 & 47): deduplicate to one row and log the count.
   - **Same person, different jobs** (e.g., Lena Lee across HVAC, Electrician, Plumber): keep as separate applications, with a subtle note that the candidate also applied to other open roles.
-  - **Same person, same job, conflicting status/date** (e.g., Rosa Lopez / Plumber; Tara Reyes / HVAC Technician): do **not** silently overwrite — keep the latest-dated row for reporting and surface a **Duplicate / Status Conflict** warning showing both rows so the office manager can verify in Discovered.
+  - **Same person, same job, conflicting status/date** (e.g., Rosa Lopez / Plumber; Tara Reyes / HVAC Technician): do **not** pick a winner. **Every** conflicting row is shown in the hiring manager's email under **Needs Verification** (each with its own days-in-status and whether it would be stuck), plus a **Duplicate / Status Conflict** warning in the Data Quality section.
+    - *Decision (2026-12-12), replacing the original "keep the latest-dated row" rule:* in both sample conflicts the newer row is `New candidate`. Keeping only the latest row would hide Tara Reyes's older `Offer Sent` (24 Nov) and Rosa Lopez's `Interview Scheduled` (17 Nov, stuck) — exactly the candidates the manager most needs to see. Whether these are re-applications or status resets is an open customer question (§5 Q2), so the tool shows both and lets a human decide.
+  - **Blank `Email`:** never used as an identity. Two different people with a blank email and the same job are **not** merged; each blank-email row is its own application, except rows that are identical in every field (true exact duplicates), which are merged. Every blank-email row gets a **Missing Email** warning.
 - **Reordered or extra columns:** Match columns by normalized header name (case- and whitespace-insensitive); ignore unknown extra columns without failing; return a clear error if required columns are missing.
-- **Empty & large files:** Empty CSV (0 rows or headers only) produces a clean "No stuck candidates found" report with zero crashes. 10,000+ row CSVs process in under a few seconds using streaming/linear-time passes.
+- **Empty & large files:** Empty CSV (0 rows or headers only) produces a clean "No stuck candidates found" report with zero crashes. 10,000+ row CSVs process in under a few seconds using streaming/linear-time passes. The local web UI rejects uploads over **25 MB** with a plain-English message (a 10,000-row export is roughly 1 MB).
+- **Every row is accounted for:** each input row lands in exactly one bucket (stuck, not yet stuck, closed/terminal, needs date check, needs verification, merged exact duplicate, blank row). The report prints this reconciliation, and the code refuses to produce a report whose buckets do not add up to the number of rows read.
 
 ## 4. Output Format & Why
 **Local Web UI + CLI generating ready-to-send per-manager email drafts (plain text + HTML) and downloadable files.**
