@@ -1,0 +1,178 @@
+Weekly Stuck Candidates - verification output
+Captured 2026-12-13 01:10:58 (Asia/Manila, PHT)
+Platform: Windows-11-10.0.26200-SP0
+Python: 3.12.10
+Git HEAD before this commit: 7ecb8fc
+All output below is real and unedited; only these section banners were added.
+
+==============================================================================
+1. Full test suite (includes 10,000 and 100,000 row tests)
+$ python -m unittest -v
+==============================================================================
+
+  100,000 rows (9.1 MB): 2.12s  stuck=70,262 verify=2,841 dupes=1,468 managers=7
+
+  10,000 rows (0.9 MB): 0.18s  stuck=7,018 verify=304 dupes=163 managers=7
+test_bad_inputs_exit_2_with_plain_message (tests.test_cli.Cli.test_bad_inputs_exit_2_with_plain_message) ... ok
+test_empty_and_messy_files_succeed (tests.test_cli.Cli.test_empty_and_messy_files_succeed) ... ok
+test_report_writes_one_email_per_manager (tests.test_cli.Cli.test_report_writes_one_email_per_manager) ... ok
+test_stale_export_hint_when_as_of_defaults_to_today (tests.test_cli.Cli.test_stale_export_hint_when_as_of_defaults_to_today) ... ok
+test_bad_values_fail_loudly (tests.test_config.ConfigTests.test_bad_values_fail_loudly) ... ok
+test_missing_file (tests.test_config.ConfigTests.test_missing_file) ... ok
+test_rule_change_is_a_single_file_edit (tests.test_config.ConfigTests.test_rule_change_is_a_single_file_edit) ... ok
+test_shipped_rules_load (tests.test_config.ConfigTests.test_shipped_rules_load) ... ok
+test_day_first_evidence (tests.test_dates.InferOrder.test_day_first_evidence) ... ok
+test_mixed_evidence (tests.test_dates.InferOrder.test_mixed_evidence) ... ok
+test_no_evidence_uses_fallback_and_says_so (tests.test_dates.InferOrder.test_no_evidence_uses_fallback_and_says_so) ... ok
+test_no_numeric_dates (tests.test_dates.InferOrder.test_no_numeric_dates) ... ok
+test_sample_evidence_is_month_first (tests.test_dates.InferOrder.test_sample_evidence_is_month_first) ... ok
+test_formats_in_sample (tests.test_dates.ParseDate.test_formats_in_sample) ... ok
+test_other_common_formats (tests.test_dates.ParseDate.test_other_common_formats) ... ok
+test_problems_never_guessed (tests.test_dates.ParseDate.test_problems_never_guessed) ... ok
+test_slash_order (tests.test_dates.ParseDate.test_slash_order) ... ok
+test_100k_rows_under_20_seconds (tests.test_large.LargeFiles.test_100k_rows_under_20_seconds) ... ok
+test_10k_rows_under_2_seconds (tests.test_large.LargeFiles.test_10k_rows_under_2_seconds) ... ok
+test_empty_variants_give_clean_empty_report (tests.test_messy.EmptyFiles.test_empty_variants_give_clean_empty_report) ... ok
+test_cp1252_accents (tests.test_messy.EncodingsAndLineEndings.test_cp1252_accents) ... ok
+test_same_result_for_lf_crlf_bom_cp1252_utf16 (tests.test_messy.EncodingsAndLineEndings.test_same_result_for_lf_crlf_bom_cp1252_utf16) ... ok
+test_script_name_kept_as_text (tests.test_messy.Injection.test_script_name_kept_as_text) ... ok
+test_blank_emails_never_merge_different_people (tests.test_messy.MessyFile.test_blank_emails_never_merge_different_people) ... ok
+test_future_dates_do_not_drive_suggested_as_of (tests.test_messy.MessyFile.test_future_dates_do_not_drive_suggested_as_of) ... ok
+test_nothing_dropped (tests.test_messy.MessyFile.test_nothing_dropped) ... ok
+test_odd_headers_matched_and_extra_column_reported (tests.test_messy.MessyFile.test_odd_headers_matched_and_extra_column_reported) ... ok
+test_routing (tests.test_messy.MessyFile.test_routing) ... ok
+test_row_level_warnings (tests.test_messy.MessyFile.test_row_level_warnings) ... ok
+test_status_and_manager_matching_ignore_case_and_spaces (tests.test_messy.MessyFile.test_status_and_manager_matching_ignore_case_and_spaces) ... ok
+test_excel_and_binary_files_rejected_politely (tests.test_messy.ReorderedAndExtraColumns.test_excel_and_binary_files_rejected_politely) ... ok
+test_identical_report_to_sample (tests.test_messy.ReorderedAndExtraColumns.test_identical_report_to_sample) ... ok
+test_missing_required_column_is_a_clear_error (tests.test_messy.ReorderedAndExtraColumns.test_missing_required_column_is_a_clear_error) ... ok
+test_no_score_column_is_fine (tests.test_messy.ReorderedAndExtraColumns.test_no_score_column_is_fine) ... ok
+test_same_column_twice_is_a_clear_error (tests.test_messy.ReorderedAndExtraColumns.test_same_column_twice_is_a_clear_error) ... ok
+test_every_listed_candidate_appears_with_reason_days_and_action (tests.test_render.Emails.test_every_listed_candidate_appears_with_reason_days_and_action) ... ok
+test_json_payload (tests.test_render.Emails.test_json_payload) ... ok
+test_subject_and_greeting (tests.test_render.Emails.test_subject_and_greeting) ... ok
+test_summary_has_reconciliation_and_issues (tests.test_render.Emails.test_summary_has_reconciliation_and_issues) ... ok
+test_tara_offer_visible_in_mike_email (tests.test_render.Emails.test_tara_offer_visible_in_mike_email) ... ok
+test_empty_file_summary (tests.test_render.Safety.test_empty_file_summary) ... ok
+test_html_is_escaped (tests.test_render.Safety.test_html_is_escaped) ... ok
+test_nothing_stuck_email (tests.test_render.Safety.test_nothing_stuck_email) ... ok
+test_conflicts_show_every_row_including_tara_offer (tests.test_sample.SampleGolden.test_conflicts_show_every_row_including_tara_offer) ... ok
+test_dana_wu (tests.test_sample.SampleGolden.test_dana_wu) ... ok
+test_days_reason_action (tests.test_sample.SampleGolden.test_days_reason_action) ... ok
+test_every_bucket_is_known (tests.test_sample.SampleGolden.test_every_bucket_is_known) ... ok
+test_exact_duplicate_merged_and_logged (tests.test_sample.SampleGolden.test_exact_duplicate_merged_and_logged) ... ok
+test_latest_date_and_suggested_as_of (tests.test_sample.SampleGolden.test_latest_date_and_suggested_as_of) ... ok
+test_managers_and_order (tests.test_sample.SampleGolden.test_managers_and_order) ... ok
+test_mike_torres (tests.test_sample.SampleGolden.test_mike_torres) ... ok
+test_multi_job_note (tests.test_sample.SampleGolden.test_multi_job_note) ... ok
+test_reconciliation_accounts_for_all_47_rows (tests.test_sample.SampleGolden.test_reconciliation_accounts_for_all_47_rows) ... ok
+test_threshold_boundaries (tests.test_sample.SampleGolden.test_threshold_boundaries) ... ok
+test_unassigned_electricians (tests.test_sample.SampleGolden.test_unassigned_electricians) ... ok
+test_bad_inputs_give_plain_messages (tests.test_web.WebServer.test_bad_inputs_give_plain_messages) ... ok
+test_default_as_of_is_today_with_stale_hint (tests.test_web.WebServer.test_default_as_of_is_today_with_stale_hint) ... ok
+test_download_filenames_are_always_safe_html (tests.test_web.WebServer.test_download_filenames_are_always_safe_html) ... ok
+test_download_sends_a_named_html_file (tests.test_web.WebServer.test_download_sends_a_named_html_file) ... ok
+test_is_threaded_and_local_only (tests.test_web.WebServer.test_is_threaded_and_local_only) ... ok
+test_limit_boundary (tests.test_web.WebServer.test_limit_boundary) ... ok
+test_page_and_assets (tests.test_web.WebServer.test_page_and_assets) ... ok
+test_page_has_print_and_download_buttons (tests.test_web.WebServer.test_page_has_print_and_download_buttons) ... ok
+test_parallel_requests (tests.test_web.WebServer.test_parallel_requests) ... ok
+test_rejects_other_host_names (tests.test_web.WebServer.test_rejects_other_host_names) ... ok
+test_report_round_trip (tests.test_web.WebServer.test_report_round_trip) ... ok
+test_sample_endpoint_returns_the_sample (tests.test_web.WebServer.test_sample_endpoint_returns_the_sample) ... ok
+test_upload_limit (tests.test_web.WebServer.test_upload_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 4.530s
+
+OK
+
+[exit code 0; wall time 4.74 s]
+
+==============================================================================
+2. CLI on the sample export
+$ python -m stuck_candidates report data/sample.csv --as-of 2026-12-01 --out bench_tmp/sample
+==============================================================================
+As of 2026-12-01: 23 stuck candidates in 47 rows: 18 for 2 hiring managers, 5 with no hiring manager.
+  Dana Wu                                      13 stuck    2 date check    0 verify   -> dana-wu.txt / .html
+  Mike Torres                                   5 stuck    2 date check    2 verify   -> mike-torres.txt / .html
+  Unassigned (Needs Office Manager Review)      5 stuck    1 date check    0 verify   -> unassigned-needs-office-manager-review.txt / .html
+
+Data quality (3 warning types):
+  - No Status Date, so days stuck can't be counted. Listed under Needs Date Check. [5 row(s)]
+  - No Hiring Manager. These candidates are listed under "Unassigned (Needs Office Manager Review)". [10 row(s)]
+  - Same candidate and job appear more than once with different details. All rows are shown under Needs Verification; check which is current in Discovered. [4 row(s)]
+
+Every row accounted for: 47 read = 23 stuck + 10 not yet stuck + 4 closed + 5 needs date check + 4 needs verification + 1 exact duplicate merged
+
+Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\sample\stuck-candidates-2026-12-01
+
+[exit code 0; wall time 0.09 s]
+
+==============================================================================
+3. Generate 10000-row messy export
+$ python scripts/gen_large_csv.py 10000 bench_tmp/large_10000.csv
+==============================================================================
+Wrote 10,000 rows to bench_tmp\large_10000.csv
+
+[exit code 0; wall time 0.10 s]
+
+==============================================================================
+3. CLI benchmark on 10000 rows
+$ python -m stuck_candidates report bench_tmp/large_10000.csv --as-of 2026-12-01 --out bench_tmp/out_10000
+==============================================================================
+As of 2026-12-01: 7,018 stuck candidates in 10,000 rows: 6,947 for 6 hiring managers, 71 with no hiring manager.
+  Dana Wu                                    1759 stuck   20 date check   29 verify   -> dana-wu.txt / .html
+  Kate Byrne                                  911 stuck   13 date check   16 verify   -> kate-byrne.txt / .html
+  Luis Ortega                                 807 stuck    7 date check   16 verify   -> luis-ortega.txt / .html
+  Mike Torres                                1704 stuck   20 date check   47 verify   -> mike-torres.txt / .html
+  Priya Shah                                  871 stuck   14 date check   21 verify   -> priya-shah.txt / .html
+  Sam Okoro                                   895 stuck    9 date check   23 verify   -> sam-okoro.txt / .html
+  Unassigned (Needs Office Manager Review)     71 stuck    0 date check    0 verify   -> unassigned-needs-office-manager-review.txt / .html
+
+Data quality (5 warning types):
+  - No Hiring Manager. These candidates are listed under "Unassigned (Needs Office Manager Review)". [101 row(s)]
+  - No Status Date, so days stuck can't be counted. Listed under Needs Date Check. [30 row(s)]
+  - Status Date couldn't be read as a date. Listed under Needs Date Check. [53 row(s)]
+  - Status not in rules.toml. Used the default 7-day rule. If it's a real stage, add it to rules.toml. [53 row(s)]
+  - Same candidate and job appear more than once with different details. All rows are shown under Needs Verification; check which is current in Discovered. [304 row(s)]
+
+Every row accounted for: 10000 read = 7018 stuck + 1045 not yet stuck + 1387 closed + 83 needs date check + 304 needs verification + 163 exact duplicate merged
+
+Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\out_10000\stuck-candidates-2026-12-01
+
+[exit code 0; wall time 0.38 s]
+
+==============================================================================
+3. Generate 100000-row messy export
+$ python scripts/gen_large_csv.py 100000 bench_tmp/large_100000.csv
+==============================================================================
+Wrote 100,000 rows to bench_tmp\large_100000.csv
+
+[exit code 0; wall time 0.44 s]
+
+==============================================================================
+3. CLI benchmark on 100000 rows
+$ python -m stuck_candidates report bench_tmp/large_100000.csv --as-of 2026-12-01 --out bench_tmp/out_100000
+==============================================================================
+As of 2026-12-01: 70,262 stuck candidates in 100,000 rows: 69,535 for 6 hiring managers, 727 with no hiring manager.
+  Dana Wu                                    17401 stuck  208 date check  331 verify   -> dana-wu.txt / .html
+  Kate Byrne                                 8688 stuck  100 date check  180 verify   -> kate-byrne.txt / .html
+  Luis Ortega                                8741 stuck  121 date check  193 verify   -> luis-ortega.txt / .html
+  Mike Torres                                17230 stuck  205 date check  343 verify   -> mike-torres.txt / .html
+  Priya Shah                                 8710 stuck  123 date check  182 verify   -> priya-shah.txt / .html
+  Sam Okoro                                  8765 stuck   92 date check  191 verify   -> sam-okoro.txt / .html
+  Unassigned (Needs Office Manager Review)    727 stuck    0 date check    0 verify   -> unassigned-needs-office-manager-review.txt / .html
+
+Data quality (5 warning types):
+  - No Hiring Manager. These candidates are listed under "Unassigned (Needs Office Manager Review)". [982 row(s)]
+  - No Status Date, so days stuck can't be counted. Listed under Needs Date Check. [286 row(s)]
+  - Status Date couldn't be read as a date. Listed under Needs Date Check. [563 row(s)]
+  - Status not in rules.toml. Used the default 7-day rule. If it's a real stage, add it to rules.toml. [498 row(s)]
+  - Same candidate and job appear more than once with different details. All rows are shown under Needs Verification; check which is current in Discovered. [2841 row(s)]
+
+Every row accounted for: 100000 read = 70262 stuck + 11004 not yet stuck + 13576 closed + 849 needs date check + 2841 needs verification + 1468 exact duplicate merged
+
+Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\out_100000\stuck-candidates-2026-12-01
+
+[exit code 0; wall time 3.00 s]

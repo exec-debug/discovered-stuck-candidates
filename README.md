@@ -105,7 +105,7 @@ Every limit, status name, reason, next step and column name lives in one file: *
 python -m unittest -v
 ```
 
-There are 65 tests using only the standard library. They cover:
+There are 68 tests using only the standard library. They cover:
 
 - the sample file against hand-worked expected results (`tests/test_sample.py`)
 - messy, empty, re-ordered and extra-column files, encodings and line endings (`tests/test_messy.py`)
