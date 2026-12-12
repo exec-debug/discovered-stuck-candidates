@@ -1,0 +1,95 @@
+# =====================================================================
+#  STUCK RULES: the one file to edit when the customer's rules change.
+# =====================================================================
+#
+#  How a candidate is judged:
+#    days in status = as-of date - Status Date
+#    stuck          = days in status is MORE THAN threshold_days
+#                     (threshold_days = 2 means day 3 is stuck, day 2 is not)
+#
+#  Status names are matched ignoring upper/lower case and extra spaces.
+#  Add other spellings an export might use to "aliases".
+#  Statuses are listed in the order they appear in each email.
+#  After editing, run:  python -m unittest   (the tests check this file loads)
+
+[settings]
+# Used for any status not listed below (a warning is also shown).
+unknown_status_threshold_days = 7
+unknown_status_reason = "Sitting in an unrecognized status for over a week"
+unknown_status_next_action = "Check this candidate's status in Discovered and move them to the right stage."
+
+# Name used for rows with no Hiring Manager. This list goes to the office manager.
+unassigned_label = "Unassigned (Needs Office Manager Review)"
+
+# Slash dates like 11/12/2026 can mean 12 Nov or 11 Dec. The tool works out the order
+# from the file itself (e.g. 11/25/2026 can only be month/day). If a file has no
+# slash date that settles it, this order is used and a warning is shown.
+# "MDY" = month/day/year (US).  "DMY" = day/month/year.
+slash_date_fallback = "MDY"
+
+
+[[status]]
+name = "Assessment Completed"
+aliases = ["assessment complete", "completed assessment"]
+threshold_days = 2
+reason = "Finished the assessment, but nobody has reached out"
+next_action = "Review the score and call the candidate to schedule an interview (or reject)."
+sort_by_score = true    # highest assessment score first
+
+[[status]]
+name = "Interview Requested"
+aliases = []
+threshold_days = 3
+reason = "Invited to interview, but no interview has been booked"
+next_action = "Follow up by phone or text to lock in an interview slot, or close out."
+
+[[status]]
+name = "New candidate"
+aliases = ["new", "new applicant"]
+threshold_days = 7
+reason = "Sitting in New Candidate for over a week"
+next_action = "Screen the application and send the assessment, or reject."
+
+[[status]]
+name = "Send Assessment"
+aliases = ["assessment sent"]
+threshold_days = 7
+reason = "Assessment sent or pending for over a week"
+next_action = "Confirm the assessment was sent and nudge the candidate to complete it."
+
+[[status]]
+name = "Interview Scheduled"
+aliases = []
+threshold_days = 7
+reason = "In Interview Scheduled for over a week"
+next_action = "Confirm the interview happened and move to Offer or Rejected (or reschedule)."
+
+[[status]]
+name = "Offer Sent"
+aliases = ["offer extended"]
+threshold_days = 7
+reason = "Offer open for over a week with no decision"
+next_action = "Follow up with the candidate on the offer and their timeline."
+
+[[status]]
+name = "Rejected"
+aliases = ["declined", "not selected"]
+terminal = true          # closed: never stuck, never listed
+
+
+# ---------------------------------------------------------------------
+#  Column names. The export's headers are matched ignoring case, spaces
+#  and underscores, in any order. Extra columns are ignored.
+#  Add other header spellings to the lists if the export changes.
+# ---------------------------------------------------------------------
+[columns]
+candidate_name   = ["candidate name", "name", "candidate", "applicant name"]
+email            = ["email", "email address", "candidate email", "e-mail"]
+job_title        = ["job title", "job", "position", "role", "job name"]
+hiring_manager   = ["hiring manager", "manager", "job owner"]
+status           = ["status", "stage", "current status", "candidate status"]
+status_date      = ["status date", "stage date", "status changed", "last status change"]
+assessment_score = ["assessment score", "score"]
+
+# Columns that must be present for the report to run.
+required = ["candidate_name", "email", "job_title", "hiring_manager", "status", "status_date"]

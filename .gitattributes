@@ -1,0 +1,3 @@
+# Keep test CSVs byte-for-byte (CRLF, BOM, encodings are part of the tests)
+*.csv -text
+*.xlsx binary

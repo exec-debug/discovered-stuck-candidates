@@ -1,0 +1,18 @@
+﻿ email , CANDIDATE NAME,Job_Title,Status,Hiring Manager,Status Date,Assessment Score,Source
+ana.ruiz@example.com,Ana Ruiz,Plumber,Assessment Completed,Mike Torres,2026-11-20,88,Indeed
+,Bo Chen,Plumber,New candidate,Mike Torres,2026-11-01,,Referral
+,Cy Diaz,Plumber,New candidate,Mike Torres,2026-11-01,,Referral
+,Cy Diaz,Plumber,New candidate,Mike Torres,2026-11-01,,Referral
+dee.fox@example.com,Dee Fox,Electrician,On Hold,Dana Wu,2026-11-10,,Indeed
+eve.gray@example.com,"Gray, Eve",Office Assistant,Send Assessment,Dana Wu,13/45/2026,,Indeed
+fin.hall@example.com,Fin Hall,Office Assistant,Interview Scheduled,Dana Wu,2026-12-20,,Indeed
+gus.ito@example.com,<script>alert(1)</script>,HVAC Technician,interview  requested ,mike torres,Nov 20 2026,n/a,Indeed
+
+hal.jay@example.com,Hal Jay,HVAC Technician,Offer Sent,Mike Torres,2026-11-02,90,Indeed,EXTRA
+ivy.kim@example.com,Ivy Kim,Plumber,Rejected,,,,
+jo.lee@example.com,"Jo
+Lee",Plumber,Interview Requested,Mike Torres,2026-11-25,,Indeed
+kim.moe@example.com,Kim Moe,Plumber,,Mike Torres,2026-11-01,,Indeed
+len.ng@example.com,Len Ng,Plumber,Send Assessment,Mike Torres,2026-02-30,,Indeed
+mo.ot@example.com,Mo Ot,Plumber,Offer Sent,Mike Torres,11/12/2026,75,Indeed
+pat.q@example.com,Pat Q,Plumber,New candidate

@@ -1,0 +1,48 @@
+Status,Assessment Score,Notes,Email,Hiring Manager,Source,Status Date,Candidate Name,Job Title
+Interview Scheduled,,"Called, left voicemail",kai.lopez@example.com,Dana Wu,Indeed,2026-11-10,Kai Lopez,Office Assistant
+Interview Requested,64,"Called, left voicemail",lena.lee@example.com,Mike Torres,Website,,Lena Lee,HVAC Technician
+Interview Scheduled,,,carla.nguyen@example.com,Mike Torres,Indeed,,Carla Nguyen,HVAC Technician
+Send Assessment,,"Said ""maybe""",hana.lee@example.com,Mike Torres,Indeed,12 Nov 2026,Hana Lee,HVAC Technician
+Interview Scheduled,85,"Called, left voicemail",rosa.lopez@example.com,Mike Torres,Website,2026-11-17,Rosa Lopez,Plumber
+Assessment Completed,,,rosa.lopez@example.com,Mike Torres,Website,12 Nov 2026,Rosa Lopez,HVAC Technician
+Offer Sent,91,,rosa.smith@example.com,,Indeed,29 Nov 2026,Rosa Smith,Electrician
+Send Assessment,72,,nia.brown@example.com,Dana Wu,Referral,11/12/2026,Nia Brown,Office Assistant
+Assessment Completed,64,"Called, left voicemail",hana.smith@example.com,,Indeed,21 Nov 2026,Hana Smith,Electrician
+Rejected,85,,jade.lee@example.com,Mike Torres,Indeed,27 Nov 2026,Jade Lee,HVAC Technician
+Interview Scheduled,91,"Said ""maybe""",eli.kim@example.com,Dana Wu,Referral,29 Nov 2026,Eli Kim,Office Assistant
+Interview Requested,,,kai.brown@example.com,Mike Torres,Website,11/11/2026,Kai Brown,Plumber
+Assessment Completed,91,,carla.patel@example.com,Dana Wu,Indeed,2026-11-28,Carla Patel,Office Assistant
+Assessment Completed,72,"Said ""maybe""",omar.patel@example.com,Dana Wu,Website,2026-11-19,Omar Patel,Office Assistant
+Send Assessment,72,"Said ""maybe""",tara.smith@example.com,Dana Wu,Indeed,2026-11-29,Tara Smith,Office Assistant
+Interview Scheduled,85,"Said ""maybe""",marco.garcia@example.com,Dana Wu,Website,2026-11-28,Marco Garcia,Office Assistant
+Assessment Completed,64,"Called, left voicemail",eli.garcia@example.com,,Indeed,22 Nov 2026,Eli Garcia,Electrician
+Send Assessment,,,hana.lopez@example.com,Mike Torres,Indeed,2026-11-25,Hana Lopez,HVAC Technician
+Interview Requested,91,"Said ""maybe""",pia.lee@example.com,Dana Wu,Indeed,,Pia Lee,Customer Service Rep
+Interview Scheduled,91,"Called, left voicemail",lena.lee@example.com,,Referral,2026-11-20,Lena Lee,Electrician
+New candidate,64,,ben.kim@example.com,,Website,11/18/2026,Ben Kim,Electrician
+New candidate,85,,marco.reyes@example.com,Dana Wu,Website,2026-11-28,Marco Reyes,Customer Service Rep
+New candidate,85,"Called, left voicemail",tara.reyes@example.com,Mike Torres,Website,30 Nov 2026,Tara Reyes,HVAC Technician
+Offer Sent,85,"Said ""maybe""",tara.reyes@example.com,Mike Torres,Indeed,24 Nov 2026,Tara Reyes,HVAC Technician
+Interview Requested,64,,lena.lee@example.com,Mike Torres,Website,2026-11-15,Lena Lee,Plumber
+Assessment Completed,85,"Said ""maybe""",pia.kim@example.com,Mike Torres,Website,2026-11-28,Pia Kim,Plumber
+Interview Scheduled,85,,pia.lopez@example.com,,Referral,2026-11-30,Pia Lopez,Electrician
+Rejected,,,eli.santos@example.com,Mike Torres,Website,11/14/2026,Eli Santos,HVAC Technician
+Interview Scheduled,91,"Said ""maybe""",ivan.santos@example.com,Mike Torres,Indeed,11/25/2026,Ivan Santos,Plumber
+Rejected,64,"Said ""maybe""",quinn.brown@example.com,Dana Wu,Indeed,2026-11-11,Quinn Brown,Customer Service Rep
+New candidate,85,"Said ""maybe""",hana.nguyen@example.com,,Indeed,11/15/2026,Hana Nguyen,Electrician
+Offer Sent,85,"Called, left voicemail",pia.patel@example.com,Dana Wu,Website,11/11/2026,Pia Patel,Customer Service Rep
+Assessment Completed,72,"Said ""maybe""",lena.smith@example.com,Dana Wu,Referral,2026-11-27,Lena Smith,Customer Service Rep
+Assessment Completed,,"Called, left voicemail",pia.lee@example.com,,Referral,11/30/2026,Pia Lee,Electrician
+Offer Sent,85,"Said ""maybe""",dev.garcia@example.com,Dana Wu,Referral,2026-11-15,Dev Garcia,Customer Service Rep
+Offer Sent,72,"Called, left voicemail",carla.garcia@example.com,Dana Wu,Referral,18 Nov 2026,Carla Garcia,Office Assistant
+Rejected,72,,fay.lopez@example.com,Mike Torres,Indeed,26 Nov 2026,Fay Lopez,HVAC Technician
+Send Assessment,,"Said ""maybe""",tara.lee@example.com,Dana Wu,Indeed,2026-11-19,Tara Lee,Office Assistant
+Send Assessment,72,,ana.smith@example.com,,Website,11/26/2026,Ana Smith,Electrician
+Interview Scheduled,85,"Called, left voicemail",ana.patel@example.com,Dana Wu,Website,21 Nov 2026,Ana Patel,Customer Service Rep
+Assessment Completed,64,"Called, left voicemail",ivan.santos@example.com,Dana Wu,Referral,2026-11-26,Ivan Santos,Office Assistant
+Interview Scheduled,91,"Said ""maybe""",sam.santos@example.com,Dana Wu,Referral,2026-11-14,Sam Santos,Office Assistant
+Send Assessment,72,"Called, left voicemail",ana.kim@example.com,Dana Wu,Website,2026-11-11,Ana Kim,Customer Service Rep
+Offer Sent,91,,eli.kim@example.com,,Indeed,,Eli Kim,Electrician
+Send Assessment,85,"Said ""maybe""",quinn.santos@example.com,Dana Wu,Referral,,Quinn Santos,Office Assistant
+Send Assessment,,,hana.lee@example.com,Mike Torres,Referral,12 Nov 2026,Hana Lee,HVAC Technician
+New candidate,,,rosa.lopez@example.com,Mike Torres,Referral,2026-11-28,Rosa Lopez,Plumber
