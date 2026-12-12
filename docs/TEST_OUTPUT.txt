@@ -1,8 +1,8 @@
 Weekly Stuck Candidates - verification output
-Captured 2026-12-13 01:10:58 (Asia/Manila, PHT)
+Captured 2026-12-13 01:28:45 (Asia/Manila, PHT)
 Platform: Windows-11-10.0.26200-SP0
 Python: 3.12.10
-Git HEAD before this commit: 7ecb8fc
+Git HEAD before this commit: 196f80f
 All output below is real and unedited; only these section banners were added.
 
 ==============================================================================
@@ -10,9 +10,9 @@ All output below is real and unedited; only these section banners were added.
 $ python -m unittest -v
 ==============================================================================
 
-  100,000 rows (9.1 MB): 2.12s  stuck=70,262 verify=2,841 dupes=1,468 managers=7
+  100,000 rows (9.1 MB): 2.27s  stuck=70,262 verify=2,841 dupes=1,468 managers=7
 
-  10,000 rows (0.9 MB): 0.18s  stuck=7,018 verify=304 dupes=163 managers=7
+  10,000 rows (0.9 MB): 0.25s  stuck=7,018 verify=304 dupes=163 managers=7
 test_bad_inputs_exit_2_with_plain_message (tests.test_cli.Cli.test_bad_inputs_exit_2_with_plain_message) ... ok
 test_empty_and_messy_files_succeed (tests.test_cli.Cli.test_empty_and_messy_files_succeed) ... ok
 test_report_writes_one_email_per_manager (tests.test_cli.Cli.test_report_writes_one_email_per_manager) ... ok
@@ -83,11 +83,11 @@ test_sample_endpoint_returns_the_sample (tests.test_web.WebServer.test_sample_en
 test_upload_limit (tests.test_web.WebServer.test_upload_limit) ... ok
 
 ----------------------------------------------------------------------
-Ran 68 tests in 4.530s
+Ran 68 tests in 4.812s
 
 OK
 
-[exit code 0; wall time 4.74 s]
+[exit code 0; wall time 5.02 s]
 
 ==============================================================================
 2. CLI on the sample export
@@ -115,7 +115,7 @@ $ python scripts/gen_large_csv.py 10000 bench_tmp/large_10000.csv
 ==============================================================================
 Wrote 10,000 rows to bench_tmp\large_10000.csv
 
-[exit code 0; wall time 0.10 s]
+[exit code 0; wall time 0.08 s]
 
 ==============================================================================
 3. CLI benchmark on 10000 rows
@@ -141,7 +141,7 @@ Every row accounted for: 10000 read = 7018 stuck + 1045 not yet stuck + 1387 clo
 
 Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\out_10000\stuck-candidates-2026-12-01
 
-[exit code 0; wall time 0.38 s]
+[exit code 0; wall time 0.35 s]
 
 ==============================================================================
 3. Generate 100000-row messy export
@@ -149,7 +149,7 @@ $ python scripts/gen_large_csv.py 100000 bench_tmp/large_100000.csv
 ==============================================================================
 Wrote 100,000 rows to bench_tmp\large_100000.csv
 
-[exit code 0; wall time 0.44 s]
+[exit code 0; wall time 0.45 s]
 
 ==============================================================================
 3. CLI benchmark on 100000 rows
@@ -175,4 +175,4 @@ Every row accounted for: 100000 read = 70262 stuck + 11004 not yet stuck + 13576
 
 Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\out_100000\stuck-candidates-2026-12-01
 
-[exit code 0; wall time 3.00 s]
+[exit code 0; wall time 3.01 s]
