@@ -143,6 +143,7 @@ function managerCard(m, asOf) {
   copyBtn.onclick = () => copyEmail(m, copyBtn);
   node.querySelector(".copy-subject").onclick = (ev) => copyText(m.subject, ev.target, "copied");
   node.querySelector(".download").onclick = () => download(m.html, `stuck-candidates-${m.slug}-${asOf}.html`);
+  node.querySelector(".print").onclick = () => printEmail(m.html);
   return node;
 }
 
@@ -184,15 +185,41 @@ function flash(btn, label) {
   setTimeout(() => { btn.textContent = original; btn.classList.remove("done"); }, 1800);
 }
 
+// Downloads go through the local server, which sends Content-Disposition with the file name.
+// (A blob: link let Chrome save a nameless UUID file when the blob URL was revoked while its
+// "Ask where to save" dialog was still open.) The hidden iframe keeps this page in place.
 function download(html, filename) {
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = "/api/download";
+  form.target = "download-frame";
+  form.hidden = true;
+  for (const [name, value] of Object.entries({ filename, html })) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    form.append(input);
+  }
+  document.body.append(form);
+  form.submit();
+  form.remove();
+}
+
+// Print / Save PDF: open the email on its own in a new window and print it (Chrome and Edge
+// offer "Save as PDF" as a printer). The window title becomes the suggested PDF name.
+function printEmail(html) {
+  const win = window.open("", "_blank");
+  if (!win) {
+    showError("The print window was blocked. Allow pop-ups for this page, or use Download HTML and print that.");
+    return;
+  }
+  const printCss = "<style>@page{margin:14mm} @media print{body{padding:0!important} tr{break-inside:avoid}}</style>";
+  win.document.open();
+  win.document.write(html.replace("</head>", printCss + "</head>"));
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 250);
 }
 
 // ---- wiring -------------------------------------------------------------------------------

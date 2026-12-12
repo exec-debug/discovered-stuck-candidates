@@ -6,7 +6,9 @@ from unittest import mock
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
 
-from stuck_candidates.web.server import MAX_UPLOAD_BYTES, start_server
+from urllib.parse import urlencode
+
+from stuck_candidates.web.server import MAX_UPLOAD_BYTES, safe_filename, start_server
 from tests.helpers import FIXTURES, SAMPLE
 
 
@@ -87,6 +89,40 @@ class WebServer(unittest.TestCase):
         self.assertEqual(status, 400)
         status, _, body = self.request("POST", "/api/report?as_of=2026-12-01", b"")
         self.assertEqual((status, json.loads(body)["managers"]), (200, []))
+
+    def test_download_sends_a_named_html_file(self):
+        r = json.loads(self.request("POST", "/api/report?as_of=2026-12-01", SAMPLE.read_bytes())[2])
+        dana = r["managers"][0]
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.request("POST", "/api/download",
+                     body=urlencode({"filename": "stuck-candidates-dana-wu-2026-12-01.html", "html": dana["html"]}),
+                     headers={"Content-Type": "application/x-www-form-urlencoded"})
+        res = conn.getresponse()
+        body = res.read().decode("utf-8")
+        conn.close()
+        self.assertEqual(res.status, 200)
+        self.assertEqual(res.getheader("Content-Disposition"),
+                         'attachment; filename="stuck-candidates-dana-wu-2026-12-01.html"')
+        self.assertTrue(res.getheader("Content-Type").startswith("text/html"))
+        self.assertEqual(body, dana["html"])            # byte-for-byte the rendered email
+
+    def test_download_filenames_are_always_safe_html(self):
+        cases = {
+            "stuck-candidates-dana-wu-2026-12-01.html": "stuck-candidates-dana-wu-2026-12-01.html",
+            "report": "report.html",
+            "../../etc/passwd": "etc-passwd.html",
+            'a"b\r\nX-Evil: 1.htm': "a-b-X-Evil-1.html",
+            "": "stuck-candidates.html",
+            "José Peña.HTML": "Jos-Pe-a.html",
+        }
+        for given, expected in cases.items():
+            with self.subTest(given):
+                self.assertEqual(safe_filename(given), expected)
+
+    def test_page_has_print_and_download_buttons(self):
+        page = self.request("GET", "/")[2]
+        for needle in (b"Download HTML", b"Print / Save PDF", b'name="download-frame"'):
+            self.assertIn(needle, page)
 
     def test_rejects_other_host_names(self):
         status, _, _ = self.request("GET", "/", headers={"Host": "evil.example.com"})

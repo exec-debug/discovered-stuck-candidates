@@ -31,7 +31,10 @@ class LargeFiles(unittest.TestCase):
         return r
 
     def test_10k_rows_under_2_seconds(self):
-        self.check(10_000, 2.0)
+        r = self.check(10_000, 2.0)
+        from stuck_candidates.render.common import headline
+        self.assertTrue(headline(r).startswith("7,018 stuck candidates in 10,000 rows: 6,947 for 6 hiring managers"),
+                        headline(r))
 
     def test_100k_rows_under_20_seconds(self):
         self.check(100_000, 20.0)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import threading
 import traceback
@@ -24,6 +25,13 @@ STATIC_FILES = {"/": ("index.html", "text/html; charset=utf-8"),
                 "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                 "/app.css": ("app.css", "text/css; charset=utf-8")}
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+
+
+def safe_filename(name: str) -> str:
+    """Plain ASCII, no path parts, always ending in .html."""
+    stem = re.sub(r"\.html?$", "", name.strip(), flags=re.I)
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip(".-")[:120]
+    return f"{stem or 'stuck-candidates'}.html"
 
 
 def make_handler(config: Config):
@@ -56,6 +64,25 @@ def make_handler(config: Config):
             self._error(HTTPStatus.FORBIDDEN, "This page only works at http://127.0.0.1.")
             return False
 
+        def _download(self, body: bytes):
+            """Echo an already-rendered email back as a file. Content-Disposition sets the file name,
+            so Chrome never falls back to a blob UUID (which happened when a blob URL was revoked
+            while Chrome's "Ask where to save" dialog was still open)."""
+            form = parse_qs(body.decode("utf-8", errors="replace"), max_num_fields=10)
+            html = form.get("html", [""])[0]
+            if not html:
+                return self._error(HTTPStatus.BAD_REQUEST, "Nothing to download.")
+            filename = safe_filename(form.get("filename", [""])[0])
+            data = html.encode("utf-8")
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(data)
+
         # ---- routes -------------------------------------------------------------------------
         def do_GET(self):
             if not self._host_ok():
@@ -76,7 +103,7 @@ def make_handler(config: Config):
             if not self._host_ok():
                 return
             url = urlparse(self.path)
-            if url.path != "/api/report":
+            if url.path not in ("/api/report", "/api/download"):
                 return self._error(HTTPStatus.NOT_FOUND, "Not found.")
             length_header = self.headers.get("Content-Length")
             if length_header is None or not length_header.isdigit():
@@ -89,6 +116,8 @@ def make_handler(config: Config):
                     f"This file is {length / 1024 / 1024:.1f} MB; the limit is "
                     f"{MAX_UPLOAD_BYTES // 1024 // 1024} MB. A weekly export is normally well under 5 MB, so "
                     "check that this is the right file (or split it and run each part).")
+            if url.path == "/api/download":
+                return self._download(self.rfile.read(length))
             query = parse_qs(url.query)
             as_of_text = query.get("as_of", [""])[0]
             try:
