@@ -139,7 +139,7 @@ def read_csv(data: bytes, config: Config) -> IngestResult:
                 values.setdefault(fname, "")
             result.rows.append(SourceRow(start, values))
     except csv.Error as exc:
-        raise InputError(f"The file could not be read as CSV near line {reader.line_num}: {exc}.") from None
+        raise InputError(f"The file could not be read as CSV near line {reader.line_num} of the file: {exc}.") from None
 
     if header is None:
         result.issues.append(Issue("empty_file", INFO, "The file is empty (no header row, no candidates)."))
@@ -167,6 +167,6 @@ def read_csv(data: bytes, config: Config) -> IngestResult:
     for first, last in multiline_rows:
         result.issues.append(Issue(
             "multiline_row", WARNING,
-            f"The row starting on line {first} runs to line {last}: a value contains a line break "
+            f"The row starting at row {first} runs onto line {last} of the file: a value contains a line break "
             "or an unmatched quote mark. Check it in the original file.", (first,)))
     return result

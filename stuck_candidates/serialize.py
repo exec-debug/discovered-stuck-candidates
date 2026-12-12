@@ -37,6 +37,7 @@ def report_to_dict(report: Report) -> dict:
             "subject": subject(d, report.as_of),
             "text": email_text(d, report),
             "html": email_html(d, report),
+            "html_body": email_html(d, report, standalone=False),
         } for d in report.digests],
         "summary": {"text": summary_text(report), "html": summary_html(report)},
     }

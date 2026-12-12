@@ -29,7 +29,7 @@ def long_date(d: date) -> str:
 
 
 def plural(n: int, word: str, many: str | None = None) -> str:
-    return f"{n} {word if n == 1 else (many or word + 's')}"
+    return f"{n:,} {word if n == 1 else (many or word + 's')}"
 
 
 def first_name(manager: str) -> str:
@@ -134,8 +134,8 @@ def headline(report: Report) -> str:
     named = [d for d in report.digests if not d.is_unassigned and d.stuck]
     unassigned = sum(len(d.stuck) for d in report.digests if d.is_unassigned)
     text = (f"{plural(report.total_stuck, 'stuck candidate')} in {plural(rows, 'row')}: "
-            f"{sum(len(d.stuck) for d in named)} for {plural(len(named), 'hiring manager')}")
-    return text + (f", {unassigned} with no hiring manager." if unassigned else ".")
+            f"{sum(len(d.stuck) for d in named):,} for {plural(len(named), 'hiring manager')}")
+    return text + (f", {unassigned:,} with no hiring manager." if unassigned else ".")
 
 
 def stale_as_of_hint(report: Report) -> str:

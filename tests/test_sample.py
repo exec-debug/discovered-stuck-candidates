@@ -70,7 +70,8 @@ class SampleGolden(unittest.TestCase):
     def test_exact_duplicate_merged_and_logged(self):
         hana = next(a for a in digest(self.r, "Mike Torres").stuck if a.line == 5)
         self.assertEqual(hana.duplicate_lines, [47])
-        self.assertIn("lines 5, 47", issue(self.r, "exact_duplicate").details[0])
+        self.assertEqual(issue(self.r, "exact_duplicate").lines, (47,))
+        self.assertIn("rows 5, 47", issue(self.r, "exact_duplicate").details[0])
 
     def test_multi_job_note(self):
         lena = next(a for a in digest(self.r, "Mike Torres").stuck if a.line == 26)

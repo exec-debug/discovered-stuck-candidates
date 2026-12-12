@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly Stuck Candidates</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Weekly Stuck Candidates</h1>
+      <p class="sub">Drop in this week's Discovered export and get one ready-to-send email per hiring manager.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card controls" aria-label="Choose a file">
+      <div id="drop" class="drop" tabindex="0" role="button"
+           aria-label="Drop a CSV file here, or press Enter to choose one">
+        <strong>Drop the CSV export here</strong>
+        <span>or <u>choose a file</u></span>
+        <input id="file" type="file" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="side">
+        <button id="sample" class="btn secondary" type="button">Load sample.csv</button>
+        <label class="asof">
+          <span>Count days up to (as-of date)</span>
+          <input id="asof" type="date" required>
+        </label>
+        <p class="muted small">Files stay on this computer; nothing is uploaded to the internet.</p>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="error" class="banner error" role="alert" hidden></div>
+
+    <section id="results" hidden>
+      <div id="asof-banner" class="banner info" hidden>
+        <span id="asof-text"></span>
+        <button id="asof-use" class="btn small" type="button"></button>
+      </div>
+
+      <div class="card headline">
+        <div>
+          <h2 id="headline"></h2>
+          <p id="recon" class="muted small"></p>
+        </div>
+        <button id="summary-download" class="btn secondary small" type="button">Download office manager summary</button>
+      </div>
+
+      <details id="dq" class="banner warn">
+        <summary id="dq-title"></summary>
+        <ul id="dq-list"></ul>
+      </details>
+
+      <div id="managers"></div>
+    </section>
+  </main>
+
+  <template id="manager-tpl">
+    <article class="card manager">
+      <header>
+        <div>
+          <h3 class="name"></h3>
+          <div class="chips"></div>
+        </div>
+        <div class="actions">
+          <button class="btn copy" type="button">Copy Email</button>
+          <button class="btn secondary download" type="button">Download HTML</button>
+        </div>
+      </header>
+      <p class="subject"><span class="muted">Subject:</span> <span class="subject-text"></span>
+        <button class="link copy-subject" type="button">copy subject</button></p>
+      <details class="preview">
+        <summary>Preview email</summary>
+        <iframe sandbox="" title="Email preview"></iframe>
+      </details>
+    </article>
+  </template>
+
+  <script src="/app.js"></script>
+</body>
+</html>

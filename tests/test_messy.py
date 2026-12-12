@@ -38,6 +38,7 @@ class MessyFile(unittest.TestCase):
         self.assertIn("Cy Diaz", names)
         cy = next(a for a in mike.stuck if a.name == "Cy Diaz")
         self.assertEqual(cy.duplicate_lines, [5])          # identical row merged
+        self.assertEqual(issue(self.r, "exact_duplicate").lines, (5,))
         self.assertEqual(issue(self.r, "missing_email").lines, (3, 4, 5))
 
     def test_row_level_warnings(self):
@@ -51,6 +52,14 @@ class MessyFile(unittest.TestCase):
                 self.assertEqual(issue(self.r, code).lines, lines)
         self.assertIsNotNone(issue(self.r, "date_order_assumed"))   # only 11/12/2026: no proof of order
         self.assertIsNotNone(issue(self.r, "manager_spelling"))     # "mike torres" vs "Mike Torres"
+
+    def test_future_dates_do_not_drive_suggested_as_of(self):
+        # Fin Hall's 2026-12-20 is an interview date, not a status change; the latest real date is 25 Nov.
+        from datetime import date
+        from stuck_candidates.report import build_report
+        r = build_report((FIXTURES / "messy.csv").read_bytes(), date(2026, 12, 1), today=date(2026, 12, 12))
+        self.assertEqual(r.latest_status_date, date(2026, 11, 25))
+        self.assertEqual(r.suggested_as_of, date(2026, 11, 26))
 
     def test_status_and_manager_matching_ignore_case_and_spaces(self):
         gus = next(a for a in digest(self.r, "Mike Torres").stuck if a.line == 9)

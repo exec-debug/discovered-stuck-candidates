@@ -42,7 +42,7 @@ class Emails(unittest.TestCase):
         s = summary_text(self.r)
         self.assertIn("EVERY ROW ACCOUNTED FOR: 47 rows read", s)
         self.assertIn("No Hiring Manager", s)
-        self.assertIn("lines 5, 47: Hana Lee", s)
+        self.assertIn("rows 5, 47: Hana Lee", s)
         self.assertIn("47 rows read", summary_html(self.r))
 
     def test_json_payload(self):
@@ -50,6 +50,9 @@ class Emails(unittest.TestCase):
         self.assertEqual(payload["suggested_as_of"], "2026-12-01")
         self.assertEqual([m["stuck"] for m in payload["managers"]], [13, 5, 5])
         self.assertEqual(sum(x["count"] for x in payload["reconciliation"]), 47)
+        mike = payload["managers"][1]
+        self.assertNotIn("<title>", mike["html_body"])      # clipboard gets the body only
+        self.assertIn("<title>", mike["html"])              # download gets a full page
 
 
 class Safety(unittest.TestCase):

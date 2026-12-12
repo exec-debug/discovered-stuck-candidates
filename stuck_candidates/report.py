@@ -50,8 +50,11 @@ def _parse_score(raw: str) -> float | None:
     return value if value == value else None   # reject NaN
 
 
-def build_report(data: bytes, as_of: date, config: Config | None = None, file_name: str = "") -> Report:
+def build_report(data: bytes, as_of: date, config: Config | None = None, file_name: str = "",
+                 today: date | None = None) -> Report:
+    """`today` only matters for latest_status_date (tests pin it); it defaults to the real date."""
     config = config or load_config()
+    today = today or date.today()
     ingested = read_csv(data, config)
     log = _IssueLog()
 
@@ -73,7 +76,7 @@ def build_report(data: bytes, as_of: date, config: Config | None = None, file_na
             date_problem=problem, score_raw=v["assessment_score"], score=score,
         )
         candidates.append(app)
-        who = f'line {row.line}: {app.name or "(no name)"}'
+        who = f'row {row.line}: {app.name or "(no name)"}'
         if not app.manager:
             log.add("missing_manager", WARNING,
                     f'No Hiring Manager. These candidates are listed under "{config.unassigned_label}".',
@@ -86,7 +89,7 @@ def build_report(data: bytes, as_of: date, config: Config | None = None, file_na
             log.add("invalid_email", WARNING, "Email doesn't look like an email address.",
                     row.line, f'{who}: "{app.email}"')
         if not app.name:
-            log.add("missing_name", WARNING, "Missing Candidate Name.", row.line, f"line {row.line}: {app.email}")
+            log.add("missing_name", WARNING, "Missing Candidate Name.", row.line, f"row {row.line}: {app.email}")
         if not app.job_title:
             log.add("missing_job", WARNING, "Missing Job Title.", row.line, who)
         if not v["status"]:
@@ -125,12 +128,13 @@ def build_report(data: bytes, as_of: date, config: Config | None = None, file_na
         outcome = evaluate(app, as_of)
         app.outcome = VERIFY if id(app) in in_conflict else outcome
         if app.duplicate_lines:
-            log.add("exact_duplicate", INFO, "Exact duplicate rows were merged into one.",
-                    app.line, f"lines {', '.join(map(str, app.lines))}: {app.name} ({app.job_title})")
+            log.add("exact_duplicate", INFO,
+                    "Exact copies of an earlier row were merged into it (the rows listed are the copies).",
+                    app.duplicate_lines, f"rows {', '.join(map(str, app.lines))}: {app.name} ({app.job_title})")
     for g in conflicts:
         lines = [a.line for a in g.apps]
         rows = "; ".join(
-            f"line {a.line}: {a.status or '(no status)'}, {a.status_date or a.date_raw or 'no date'}"
+            f"row {a.line}: {a.status or '(no status)'}, {a.status_date or a.date_raw or 'no date'}"
             + (f", manager {a.manager}" if a.manager else "") for a in g.apps)
         log.add("status_conflict", WARNING,
                 "Same candidate and job appear more than once with different details. All rows are shown "
@@ -187,7 +191,9 @@ def build_report(data: bytes, as_of: date, config: Config | None = None, file_na
         raise ReconciliationError(
             f"Internal check failed: {ingested.total_rows} rows read but {sum(counts.values())} accounted for.")
 
-    parsed_dates = [a.status_date for a in candidates if a.status_date]
+    # A status can't have changed after today, so future dates (e.g. an Interview Scheduled row that
+    # holds the interview date) must not drive the "latest Status Date" / suggested as-of date.
+    parsed_dates = [a.status_date for a in candidates if a.status_date and a.status_date <= today]
     if order.order and not order.from_fallback:
         ingested.issues.append(Issue("date_order", INFO, order.note))
     return Report(
