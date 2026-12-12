@@ -1,0 +1,51 @@
+# Definition of Done — Weekly Stuck Candidates Reporter
+
+> Written before building. Rules are isolated in configuration so any answer from the customer can be updated without rewriting the pipeline.
+
+## 1. The Problem & Success Criteria
+Every Monday, a 60-person home services company's office manager exports applicants from Discovered and spends ~2 hours manually identifying stuck candidates and emailing each hiring manager their list.
+
+**Done means:**
+- The office manager drops in a weekly CSV export (or runs a single CLI command) and gets one clean, ready-to-send stuck-candidates email per hiring manager in seconds.
+- Each stuck candidate shows: **candidate name, email, job title, current status, why they are stuck, days stuck, assessment score (if present), and a specific next action**.
+- Nothing is silently dropped or guessed: messy rows (missing owner, missing date, conflicting duplicates, unparseable dates) are surfaced in a plain-English **Data Quality & Exceptions** section for the office manager.
+- Runs locally from the README in under 2 minutes (well under the 10-minute target) with zero database, auth, or external API setup.
+- Verified on normal, messy, empty, reordered/extra-column, and 10,000+ row CSVs.
+
+## 2. "Stuck" Rules (Configurable Defaults)
+All time thresholds are evaluated against an explicit **as-of date** (defaults to today; overridable via `--as-of YYYY-MM-DD` or the UI date picker so historical exports like Nov 2026 are reproducible).
+
+| Status (case-insensitive) | Stuck Rule (Default) | Why Stuck | Suggested Next Action |
+|---|---|---|---|
+| `Assessment Completed` | **> 2 days** in status (or any row past threshold) | Finished assessment, no outreach yet | Review score and call candidate to schedule an interview (or reject). |
+| `Interview Requested` | **> 3 days** in status | Invited to interview, never booked | Follow up by phone/text to lock in an interview slot or close out. |
+| `New candidate` | **> 7 days** in status | Sitting in New Candidate for over a week | Screen application and send assessment or reject. |
+| `Send Assessment` | **> 7 days** in status | Assessment sent/pending for over a week | Confirm assessment was sent and nudge candidate to complete it. |
+| `Interview Scheduled` | **> 7 days** past `Status Date` *(pending confirmation on whether `Status Date` is scheduled-on date or interview date)* | Sitting in Interview Scheduled for over a week | Confirm interview happened and move to Offer or Rejected (or reschedule). |
+| `Offer Sent` | **> 7 days** in status | Offer open for over a week with no decision | Follow up with candidate on offer status and timeline. |
+| `Rejected` | **Never stuck** (terminal status) | — | Excluded from stuck lists. |
+| Unknown / unmapped status | **> 7 days** in status + warning | Sitting in unrecognized status for over a week | Review status in Discovered and move candidate to next stage. |
+
+*Note on `Assessment Score`:* Used to sort priority within each hiring manager's list (higher score first for `Assessment Completed`), **not** to infer status, because scores in the export sometimes appear on `Send Assessment` or are blank on `Assessment Completed`.
+
+## 3. Handling Messy Data (Never Crash, Never Silently Drop)
+- **Blank `Hiring Manager`:** Routed to an **"Unassigned / Needs Office Manager Review"** digest so no candidate disappears (e.g., all 10 Electrician rows in the sample export).
+- **Blank or unparseable `Status Date`:** Never guessed. Flagged under **Needs Date Check** inside the relevant manager's digest (and in the Data Quality summary) with `Days stuck: Unknown`, unless the status is terminal (`Rejected`).
+- **Mixed date formats:** Parse `YYYY-MM-DD`, `DD Mon YYYY`, and `MM/DD/YYYY` cleanly. Infer `MM/DD/YYYY` vs `DD/MM/YYYY` at the file level from unambiguous slash dates (e.g., `11/25/2026` proves US `MM/DD/YYYY`), and note any ambiguous slash dates in the audit log.
+- **Duplicates vs. multi-job applicants:** Identity key is `(normalized_email, normalized_job_title)`.
+  - **Exact duplicates** (same email, job, status, date — e.g., Hana Lee rows 5 & 47): deduplicate to one row and log the count.
+  - **Same person, different jobs** (e.g., Lena Lee across HVAC, Electrician, Plumber): keep as separate applications, with a subtle note that the candidate also applied to other open roles.
+  - **Same person, same job, conflicting status/date** (e.g., Rosa Lopez / Plumber; Tara Reyes / HVAC Technician): do **not** silently overwrite — keep the latest-dated row for reporting and surface a **Duplicate / Status Conflict** warning showing both rows so the office manager can verify in Discovered.
+- **Reordered or extra columns:** Match columns by normalized header name (case- and whitespace-insensitive); ignore unknown extra columns without failing; return a clear error if required columns are missing.
+- **Empty & large files:** Empty CSV (0 rows or headers only) produces a clean "No stuck candidates found" report with zero crashes. 10,000+ row CSVs process in under a few seconds using streaming/linear-time passes.
+
+## 4. Output Format & Why
+**Local Web UI + CLI generating ready-to-send per-manager email drafts (plain text + HTML) and downloadable files.**
+- **Why:** An office manager at a 60-person home services company should not have to open a terminal on Monday morning. Drag-and-drop CSV upload, an as-of date picker, a clear data-quality banner, and one-click **Copy Email** / **Download HTML** per hiring manager removes the 2-hour chore immediately—while the underlying CLI + tested core engine makes automated testing, benchmarking (10,000+ rows), and future scheduled automation trivial.
+
+## 5. Questions for the Customer (Asked / Pending Confirmation)
+1. **Status Date semantics for `Send Assessment` and `Interview Scheduled`:** Does `Status Date` mean when the candidate entered that stage, or for `Interview Scheduled` can it be a future interview date?
+2. **Conflicting same-role rows (e.g., Tara Reyes, Rosa Lopez):** When the same candidate appears twice for the same job with a newer `New candidate` row alongside an older `Offer Sent` or `Interview Scheduled` row, is that a re-application or a status reset—and should the manager see the more advanced stage or the latest date?
+3. **Blank Hiring Manager rows (all 10 Electricians):** Should unassigned roles go to the office manager in a separate "Unassigned" email, or map to a default owner?
+4. **Threshold tuning (for real rollout):** Are 2 days (`Assessment Completed`), 3 days (`Interview Requested`), and 7 days (all other active stages) the right cutoffs, and should `Offer Sent` be included or tracked separately?
+5. **Delivery preference (for real rollout):** Does the office manager want to review and paste into Gmail/Outlook each Monday, or eventually auto-send on a Monday 8 AM schedule?
