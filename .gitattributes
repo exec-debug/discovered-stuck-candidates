@@ -1,3 +1,5 @@
 # Keep test CSVs byte-for-byte (CRLF, BOM, encodings are part of the tests)
 *.csv -text
 *.xlsx binary
+*.bat text eol=crlf
+*.sh text eol=lf
