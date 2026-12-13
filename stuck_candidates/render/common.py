@@ -40,6 +40,22 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "unassigned"
 
 
+def unique_slugs(names) -> list[str]:
+    """One file-safe slug per name, in order. Distinct names that slug the same
+    ("Anne-Marie", "Anne Marie") get -2, -3, ... so no manager's draft overwrites another's."""
+    used: set[str] = set()
+    out = []
+    for name in names:
+        base = slug(name)
+        candidate, n = base, 1
+        while candidate in used:
+            n += 1
+            candidate = f"{base}-{n}"
+        used.add(candidate)
+        out.append(candidate)
+    return out
+
+
 def subject(d: ManagerDigest, as_of: date) -> str:
     who = "Unassigned candidates" if d.is_unassigned else f"Stuck candidates for {d.manager}"
     if d.needs_attention == 0:

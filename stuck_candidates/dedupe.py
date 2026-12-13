@@ -1,7 +1,9 @@
 """Group rows into applications: merge exact duplicates, find same-job conflicts, link multi-job candidates.
 
-Identity of an application = (email, job title), both compared ignoring case and spacing.
-A blank email is never an identity: blank-email rows are only merged when every field is identical.
+Identity of an application = (email, job title). Emails are compared ignoring case and
+surrounding spaces only (an underscore in an address is significant); job titles ignore case
+and spacing. A blank email is never an identity: blank-email rows are only merged when every
+field is identical (each raw value compared after trimming the ends, nothing else).
 """
 from __future__ import annotations
 
@@ -29,8 +31,19 @@ def _signature(app: Application) -> dict[str, str]:
     }
 
 
+def normalize_email(email: str) -> str:
+    return (email or "").strip().lower()
+
+
+def _raw_signature(app: Application) -> tuple[str, ...]:
+    """Every field exactly as written (ends trimmed): used to merge blank-email rows, where
+    "Ana_Marie" and "Ana Marie" must stay two different people."""
+    return (app.name.strip(), app.job_title.strip(), app.manager.strip(), app.status.strip(),
+            app.date_raw.strip(), app.score_raw.strip())
+
+
 def identity_key(app: Application) -> tuple[str, str]:
-    return normalize_label(app.email), normalize_label(app.job_title)
+    return normalize_email(app.email), normalize_label(app.job_title)
 
 
 def group_applications(candidates: list[Application]) -> tuple[list[Application], list[ConflictGroup]]:
@@ -43,8 +56,12 @@ def group_applications(candidates: list[Application]) -> tuple[list[Application]
     unique: list[Application] = []
     for app in candidates:
         email_key, job_key = identity_key(app)
-        sig = tuple(_signature(app).values())
-        key = ("email", email_key, job_key) if email_key else ("no-email", job_key, sig)
+        if email_key:
+            sig = tuple(_signature(app).values())
+            key = ("email", email_key, job_key)
+        else:
+            sig = _raw_signature(app)
+            key = ("no-email", sig)
         bucket = groups[key]
         original = next((a for s, a in bucket if s == sig), None)
         if original is not None:
@@ -65,7 +82,7 @@ def group_applications(candidates: list[Application]) -> tuple[list[Application]
     by_email: dict[str, list[Application]] = defaultdict(list)
     for app in unique:
         if app.email.strip():
-            by_email[normalize_label(app.email)].append(app)
+            by_email[normalize_email(app.email)].append(app)
     for apps in by_email.values():
         for app in apps:
             others = []

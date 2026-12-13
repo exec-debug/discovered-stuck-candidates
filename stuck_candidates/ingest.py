@@ -52,7 +52,12 @@ def decode(data: bytes) -> tuple[str, str, Issue | None]:
     if data.startswith(b"\xef\xbb\xbf"):
         return data[3:].decode("utf-8", errors="replace"), "utf-8 (with BOM)", None
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16"), "utf-16", None
+        try:
+            return data.decode("utf-16"), "utf-16", None
+        except UnicodeDecodeError:
+            raise InputError("This file says it is Unicode text (UTF-16) but part of it can't be read, "
+                             "so it may be cut off or damaged. Export it again from Discovered as CSV, "
+                             "or in Excel choose File > Save As > CSV UTF-8 (Comma delimited).") from None
     try:
         return data.decode("utf-8"), "utf-8", None
     except UnicodeDecodeError:

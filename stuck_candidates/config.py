@@ -81,17 +81,40 @@ def load_config(path: str | Path | None = None) -> Config:
     return parse_config(data, source=str(path))
 
 
+_PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
+
+
+def _fill_threshold(text: str, threshold: int | None, where: str, field: str) -> str:
+    """Put the configured threshold into reason/next-step text.
+
+    {threshold_days} -> the number ("7"); {threshold} -> with its unit ("7 days", "1 day").
+    Any other {placeholder} is a typo and stops the tool with a clear message.
+    """
+    def sub(m: re.Match) -> str:
+        key = m.group(1).strip()
+        if threshold is not None and key == "threshold_days":
+            return str(threshold)
+        if threshold is not None and key == "threshold":
+            return f"{threshold} day" if threshold == 1 else f"{threshold} days"
+        allowed = "{threshold_days} or {threshold}" if threshold is not None else "no placeholders"
+        raise ConfigError(f"{where}: '{field}' contains {{{m.group(1)}}}; it can use {allowed}.")
+    return _PLACEHOLDER.sub(sub, text)
+
+
 def parse_config(data: dict, source: str = "") -> Config:
     settings = data.get("settings")
     if not isinstance(settings, dict):
         raise ConfigError("rules.toml: missing [settings] section.")
 
+    unknown_days = _require(settings, "unknown_status_threshold_days", int, "[settings]")
     unknown = StatusRule(
         name="(unrecognized status)",
         terminal=False,
-        threshold_days=_require(settings, "unknown_status_threshold_days", int, "[settings]"),
-        reason=_require(settings, "unknown_status_reason", str, "[settings]"),
-        next_action=_require(settings, "unknown_status_next_action", str, "[settings]"),
+        threshold_days=unknown_days,
+        reason=_fill_threshold(_require(settings, "unknown_status_reason", str, "[settings]"),
+                               unknown_days, "[settings]", "unknown_status_reason"),
+        next_action=_fill_threshold(_require(settings, "unknown_status_next_action", str, "[settings]"),
+                                    unknown_days, "[settings]", "unknown_status_next_action"),
         sort_by_score=False,
         order=10_000,
         known=False,
@@ -117,12 +140,13 @@ def parse_config(data: dict, source: str = "") -> Config:
             rule = StatusRule(name, True, None, raw.get("reason", ""), raw.get("next_action", ""),
                               False, i)
         else:
+            days = _require(raw, "threshold_days", int, where)
             rule = StatusRule(
                 name=name,
                 terminal=False,
-                threshold_days=_require(raw, "threshold_days", int, where),
-                reason=_require(raw, "reason", str, where),
-                next_action=_require(raw, "next_action", str, where),
+                threshold_days=days,
+                reason=_fill_threshold(_require(raw, "reason", str, where), days, where, "reason"),
+                next_action=_fill_threshold(_require(raw, "next_action", str, where), days, where, "next_action"),
                 sort_by_score=bool(raw.get("sort_by_score", False)),
                 order=i,
             )

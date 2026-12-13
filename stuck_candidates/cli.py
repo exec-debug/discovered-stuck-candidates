@@ -13,7 +13,7 @@ from pathlib import Path
 from .config import ConfigError, load_config
 from .ingest import InputError
 from .render import email_html, email_text, summary_html, summary_text
-from .render.common import headline, slug, stale_as_of_hint, subject
+from .render.common import headline, stale_as_of_hint, subject, unique_slugs
 from .report import build_report
 
 EXIT_OK, EXIT_BUG, EXIT_BAD_INPUT = 0, 1, 2
@@ -57,8 +57,8 @@ def run_report(args) -> int:
     folder = args.out / f"stuck-candidates-{as_of.isoformat()}"
     folder.mkdir(parents=True, exist_ok=True)
     written = []
-    for d in report.digests:
-        base = folder / slug(d.manager)
+    for d, name in zip(report.digests, unique_slugs(d.manager for d in report.digests)):
+        base = folder / name
         base.with_suffix(".txt").write_text(f"Subject: {subject(d, as_of)}\n\n{email_text(d, report)}", encoding="utf-8")
         base.with_suffix(".html").write_text(email_html(d, report), encoding="utf-8")
         written.append((d, base))
@@ -99,4 +99,8 @@ def main(argv=None) -> int:
         return serve(port=args.port, open_browser=not args.no_browser, config=load_config(args.config))
     except (InputError, ConfigError) as exc:
         print(f"Problem: {exc}", file=sys.stderr)
+        return EXIT_BAD_INPUT
+    except UnicodeDecodeError:
+        print("Problem: the file's text encoding couldn't be read. In Excel, choose "
+              "File > Save As > CSV UTF-8 (Comma delimited), then try that file.", file=sys.stderr)
         return EXIT_BAD_INPUT

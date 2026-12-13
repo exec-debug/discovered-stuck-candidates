@@ -1,8 +1,8 @@
 Weekly Stuck Candidates - verification output
-Captured 2026-12-13 01:28:45 (Asia/Manila, PHT)
+Captured 2026-12-13 16:21:44 (Asia/Manila, PHT)
 Platform: Windows-11-10.0.26200-SP0
 Python: 3.12.10
-Git HEAD before this commit: 196f80f
+Code under test: uncommitted Codex-audit fixes on top of 0cc55f4 (committed right after this capture)
 All output below is real and unedited; only these section banners were added.
 
 ==============================================================================
@@ -10,9 +10,26 @@ All output below is real and unedited; only these section banners were added.
 $ python -m unittest -v
 ==============================================================================
 
-  100,000 rows (9.1 MB): 2.27s  stuck=70,262 verify=2,841 dupes=1,468 managers=7
+  100,000 rows (9.1 MB): 3.27s  stuck=70,262 verify=2,841 dupes=1,468 managers=7
 
-  10,000 rows (0.9 MB): 0.25s  stuck=7,018 verify=304 dupes=163 managers=7
+  10,000 rows (0.9 MB): 0.27s  stuck=7,018 verify=304 dupes=163 managers=7
+test_cli_exits_2_with_plain_message (tests.test_audit_fixes.DecodeErrors.test_cli_exits_2_with_plain_message) ... ok
+test_damaged_utf16_is_input_error (tests.test_audit_fixes.DecodeErrors.test_damaged_utf16_is_input_error) ... ok
+test_web_returns_422 (tests.test_audit_fixes.DecodeErrors.test_web_returns_422) ... ok
+test_blank_email_rows_merge_only_on_raw_values (tests.test_audit_fixes.EmailIdentity.test_blank_email_rows_merge_only_on_raw_values) ... ok
+test_email_ignores_case_and_outer_spaces (tests.test_audit_fixes.EmailIdentity.test_email_ignores_case_and_outer_spaces) ... ok
+test_underscore_in_email_is_significant (tests.test_audit_fixes.EmailIdentity.test_underscore_in_email_is_significant) ... ok
+test_cli_writes_every_manager_draft (tests.test_audit_fixes.ManagerFilenameCollisions.test_cli_writes_every_manager_draft) ... ok
+test_unique_slugs (tests.test_audit_fixes.ManagerFilenameCollisions.test_unique_slugs) ... ok
+test_web_download_slugs_are_unique (tests.test_audit_fixes.ManagerFilenameCollisions.test_web_download_slugs_are_unique) ... ok
+test_impossible_date_still_flagged_unparseable (tests.test_audit_fixes.StrictDates.test_impossible_date_still_flagged_unparseable) ... ok
+test_impossible_dates_are_not_order_evidence (tests.test_audit_fixes.StrictDates.test_impossible_dates_are_not_order_evidence) ... ok
+test_real_timestamps_still_accepted (tests.test_audit_fixes.StrictDates.test_real_timestamps_still_accepted) ... ok
+test_trailing_garbage_and_mixed_separators_rejected (tests.test_audit_fixes.StrictDates.test_trailing_garbage_and_mixed_separators_rejected) ... ok
+test_email_uses_new_wording (tests.test_audit_fixes.ThresholdWording.test_email_uses_new_wording) ... ok
+test_reason_follows_configured_threshold (tests.test_audit_fixes.ThresholdWording.test_reason_follows_configured_threshold) ... ok
+test_threshold_days_number_and_unknown_status (tests.test_audit_fixes.ThresholdWording.test_threshold_days_number_and_unknown_status) ... ok
+test_typo_placeholder_fails_loudly (tests.test_audit_fixes.ThresholdWording.test_typo_placeholder_fails_loudly) ... ok
 test_bad_inputs_exit_2_with_plain_message (tests.test_cli.Cli.test_bad_inputs_exit_2_with_plain_message) ... ok
 test_empty_and_messy_files_succeed (tests.test_cli.Cli.test_empty_and_messy_files_succeed) ... ok
 test_report_writes_one_email_per_manager (tests.test_cli.Cli.test_report_writes_one_email_per_manager) ... ok
@@ -83,11 +100,11 @@ test_sample_endpoint_returns_the_sample (tests.test_web.WebServer.test_sample_en
 test_upload_limit (tests.test_web.WebServer.test_upload_limit) ... ok
 
 ----------------------------------------------------------------------
-Ran 68 tests in 4.812s
+Ran 85 tests in 6.450s
 
 OK
 
-[exit code 0; wall time 5.02 s]
+[exit code 0; wall time 6.64 s]
 
 ==============================================================================
 2. CLI on the sample export
@@ -107,7 +124,7 @@ Every row accounted for: 47 read = 23 stuck + 10 not yet stuck + 4 closed + 5 ne
 
 Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\sample\stuck-candidates-2026-12-01
 
-[exit code 0; wall time 0.09 s]
+[exit code 0; wall time 0.11 s]
 
 ==============================================================================
 3. Generate 10000-row messy export
@@ -115,7 +132,7 @@ $ python scripts/gen_large_csv.py 10000 bench_tmp/large_10000.csv
 ==============================================================================
 Wrote 10,000 rows to bench_tmp\large_10000.csv
 
-[exit code 0; wall time 0.08 s]
+[exit code 0; wall time 0.11 s]
 
 ==============================================================================
 3. CLI benchmark on 10000 rows
@@ -141,7 +158,7 @@ Every row accounted for: 10000 read = 7018 stuck + 1045 not yet stuck + 1387 clo
 
 Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\out_10000\stuck-candidates-2026-12-01
 
-[exit code 0; wall time 0.35 s]
+[exit code 0; wall time 0.40 s]
 
 ==============================================================================
 3. Generate 100000-row messy export
@@ -149,7 +166,7 @@ $ python scripts/gen_large_csv.py 100000 bench_tmp/large_100000.csv
 ==============================================================================
 Wrote 100,000 rows to bench_tmp\large_100000.csv
 
-[exit code 0; wall time 0.45 s]
+[exit code 0; wall time 0.48 s]
 
 ==============================================================================
 3. CLI benchmark on 100000 rows
@@ -175,4 +192,4 @@ Every row accounted for: 100000 read = 70262 stuck + 11004 not yet stuck + 13576
 
 Emails and summary written to: C:\Users\Cristina\discovered-stuck-candidates\bench_tmp\out_100000\stuck-candidates-2026-12-01
 
-[exit code 0; wall time 3.01 s]
+[exit code 0; wall time 3.50 s]

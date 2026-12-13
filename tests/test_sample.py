@@ -47,7 +47,7 @@ class SampleGolden(unittest.TestCase):
     def test_days_reason_action(self):
         kai = next(a for a in digest(self.r, "Dana Wu").stuck if a.line == 2)
         self.assertEqual((kai.name, kai.status, kai.days), ("Kai Lopez", "Interview Scheduled", 21))
-        self.assertIn("over a week", kai.rule.reason)
+        self.assertEqual("In Interview Scheduled for more than 7 days", kai.rule.reason)
         self.assertIn("Confirm the interview happened", kai.rule.next_action)
         nia = next(a for a in digest(self.r, "Dana Wu").stuck if a.line == 9)
         self.assertEqual(nia.days, 19)          # 11/12/2026 read as 12 Nov (file proves month-first)

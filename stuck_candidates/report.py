@@ -7,7 +7,7 @@ from datetime import date
 
 from . import dates
 from .config import Config, load_config, normalize_label
-from .dedupe import differing_fields, group_applications
+from .dedupe import differing_fields, group_applications, normalize_email
 from .ingest import read_csv
 from .models import (BLANK, BUCKETS, DATE_CHECK, DUPLICATE, INFO, NOT_YET, STUCK, TERMINAL, VERIFY,
                      WARNING, Application, Issue, ManagerDigest, Report)
@@ -142,7 +142,7 @@ def build_report(data: bytes, as_of: date, config: Config | None = None, file_na
                 lines, f"{g.name} ({g.job_title}): differs in {', '.join(differing_fields(g))}. {rows}")
     multi = [a for a in apps if a.also_applied]
     if multi:
-        people = {normalize_label(a.email) for a in multi}
+        people = {normalize_email(a.email) for a in multi}
         log.add("multi_job", INFO,
                 f"{len(people)} candidate(s) applied to more than one job. Each application is listed "
                 "separately with a note.")

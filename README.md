@@ -13,7 +13,7 @@ Messy rows are never dropped or guessed at. Rows with a missing manager, a missi
 
 1. Install **Python 3.11 or newer** from <https://www.python.org/downloads/>.
    On Windows, tick **"Add python.exe to PATH"** on the first screen of the installer.
-   (Already have Python? Check with `python --version`.)
+   (Already have Python? Check with `python --version` on Windows, or `python3 --version` on Mac/Linux.)
 2. Download this folder (or `git clone` it) anywhere on your computer.
 
 That's it.
@@ -22,7 +22,7 @@ That's it.
 
 **Windows:** double-click **`start.bat`**.
 **Mac:** open Terminal in this folder and run `./start.sh`.
-(Or, on any computer: `python -m stuck_candidates serve`.)
+(Or, on any computer: `python -m stuck_candidates serve` on Windows, `python3 -m stuck_candidates serve` on Mac/Linux.)
 
 A browser tab opens at <http://127.0.0.1:8765>. Keep the black window open while you use the page; close it when you're done.
 
@@ -40,7 +40,8 @@ A browser tab opens at <http://127.0.0.1:8765>. Keep the black window open while
 ## 3. Or use the command line
 
 ```
-python -m stuck_candidates report data/sample.csv --as-of 2026-12-01
+python -m stuck_candidates report data/sample.csv --as-of 2026-12-01     # Windows
+python3 -m stuck_candidates report data/sample.csv --as-of 2026-12-01    # Mac/Linux
 ```
 
 This writes one `.txt` (with a `Subject:` line) and one `.html` per hiring manager, plus `_office-manager-summary.txt/.html`, into `out/stuck-candidates-2026-12-01/`, and prints a summary:
@@ -68,7 +69,7 @@ Days are counted from the row's **Status Date** to the **as-of date**. A candida
 | Send Assessment | 7 days | Confirm it was sent and nudge the candidate. |
 | Interview Scheduled | 7 days | Confirm the interview happened; move to Offer or Rejected. |
 | Offer Sent | 7 days | Follow up on the offer and timeline. |
-| Rejected | never | Closed; not listed. |
+| Rejected | never | Closed; not listed, unless the same person has another row for the same job with a different status. Then every row, Rejected included, is shown under **Needs verification**. |
 | Anything else | 7 days | Check the status in Discovered (and a warning is shown). |
 
 The full reasoning, including the questions still open with the customer, is in [DONE.md](DONE.md).
@@ -85,10 +86,10 @@ Every limit, status name, reason, next step and column name lives in one file: *
 | No Status Date, or one it can't read | Listed under **Needs date check** in the manager's email; never guessed. |
 | Dates like `2026-11-12`, `12 Nov 2026`, `11/12/2026` | All read. Whether `11/12` is 12 Nov or 11 Dec is decided from the rest of the file (e.g. `11/25/2026` proves month-first) and noted. |
 | Status Date in the future | Not counted as stuck; flagged (may be an interview date). |
-| The same row twice | Merged into one, and noted. |
+| The same row twice | Merged into one, and noted. Rows with no email are merged only when every field is exactly the same. |
 | Same person, same job, different status/date (e.g. Tara Reyes) | **Every** row is shown under **Needs verification**. The tool doesn't pick one, so an older stuck status (like an Offer Sent) is never hidden. |
 | Same person, different jobs | Listed per job, with "Also applied to: …". |
-| No email | Never merged with anyone else; flagged. |
+| No email | Never matched to anyone by email; flagged. Only an exact copy of the same row (every field identical) is merged. |
 | Columns in another order, different capitalization, extra columns | Matched by name; extra columns are ignored and listed. |
 | A required column missing | Clear message naming the column; no report. |
 | Empty file, or headers only | A clean "no candidates" result. |
@@ -102,10 +103,11 @@ Every limit, status name, reason, next step and column name lives in one file: *
 ## 6. Checking it works (for developers)
 
 ```
-python -m unittest -v
+python -m unittest -v      # Windows
+python3 -m unittest -v     # Mac/Linux
 ```
 
-There are 68 tests using only the standard library. They cover:
+There are 85 tests using only the standard library. They cover:
 
 - the sample file against hand-worked expected results (`tests/test_sample.py`)
 - messy, empty, re-ordered and extra-column files, encodings and line endings (`tests/test_messy.py`)

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from .models import Report
 from .render import email_html, email_text, summary_html, summary_text
-from .render.common import BUCKET_LABELS, headline, issue_title, lines_text, slug, stale_as_of_hint, subject
+from .render.common import BUCKET_LABELS, headline, issue_title, lines_text, stale_as_of_hint, subject, unique_slugs
 
 
 def report_to_dict(report: Report) -> dict:
@@ -28,7 +28,7 @@ def report_to_dict(report: Report) -> dict:
         "managers": [{
             "manager": d.manager,
             "unassigned": d.is_unassigned,
-            "slug": slug(d.manager),
+            "slug": file_slug,
             "stuck": len(d.stuck),
             "date_check": len(d.date_check),
             "verify": len(d.verify),
@@ -38,6 +38,6 @@ def report_to_dict(report: Report) -> dict:
             "text": email_text(d, report),
             "html": email_html(d, report),
             "html_body": email_html(d, report, standalone=False),
-        } for d in report.digests],
+        } for d, file_slug in zip(report.digests, unique_slugs(d.manager for d in report.digests))],
         "summary": {"text": summary_text(report), "html": summary_html(report)},
     }

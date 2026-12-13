@@ -29,7 +29,12 @@ MONTHS = {
     for name in names
 }
 
-_ISO = re.compile(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ t].*)?$")
+# Same separator twice (2026-11-12 or 2026/11/12, never 2026-11/12). Anything after the date
+# must be a real time of day: "2026-11-12 14:30", "2026-11-12T14:30:05.123Z", "...+08:00".
+_ISO = re.compile(
+    r"^(\d{4})([-/])(\d{1,2})\2(\d{1,2})"
+    r"(?:[ t]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?: ?(?:am|pm))?(?: ?(?:z|[+-]\d{2}:?\d{2}))?)?$"
+)
 _NUMERIC = re.compile(r"^(\d{1,2})([/.\-])(\d{1,2})\2(\d{4}|\d{2})$")
 _DAY_MON_YEAR = re.compile(r"^(\d{1,2})[ \-]([a-z]+)\.?[ \-,]+(\d{4})$")
 _MON_DAY_YEAR = re.compile(r"^([a-z]+)\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$")
@@ -49,6 +54,14 @@ def _numeric_parts(value: str) -> tuple[int, int, int] | None:
     return int(m.group(1)), int(m.group(3)), _year(m.group(4))
 
 
+def _is_date(y: int, m: int, d: int) -> bool:
+    try:
+        date(y, m, d)
+    except ValueError:
+        return False
+    return True
+
+
 @dataclass(frozen=True)
 class DateOrder:
     order: str      # MDY, DMY or MIXED ("" when the file has no numeric dates)
@@ -64,10 +77,11 @@ def infer_order(values, fallback: str = MDY) -> DateOrder:
         if not parts:
             continue
         numeric += 1
-        a, b, _ = parts
-        if a > 12 and b <= 12:
+        a, b, y = parts
+        # Only a real calendar date counts as evidence: 02/31/2026 or 31/02/2026 proves nothing.
+        if a > 12 and b <= 12 and _is_date(y, b, a):
             day_first += 1
-        elif b > 12 and a <= 12:
+        elif b > 12 and a <= 12 and _is_date(y, a, b):
             month_first += 1
     if numeric == 0:
         return DateOrder("", "")
@@ -100,7 +114,7 @@ def parse_date(value: str, order: str = MDY) -> tuple[date | None, str | None]:
     low = re.sub(r"\s+", " ", text.lower())
     try:
         if m := _ISO.match(low):
-            return date(int(m.group(1)), int(m.group(2)), int(m.group(3))), None
+            return date(int(m.group(1)), int(m.group(3)), int(m.group(4))), None
         if parts := _numeric_parts(low):
             a, b, y = parts
             if a == b:

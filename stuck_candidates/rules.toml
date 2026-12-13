@@ -10,12 +10,16 @@
 #  Status names are matched ignoring upper/lower case and extra spaces.
 #  Add other spellings an export might use to "aliases".
 #  Statuses are listed in the order they appear in each email.
+#
+#  In reason / next_action text, {threshold} becomes the limit with its unit
+#  ("7 days", "1 day") and {threshold_days} becomes just the number, so the
+#  wording stays right when you change threshold_days.
 #  After editing, run:  python -m unittest   (the tests check this file loads)
 
 [settings]
 # Used for any status not listed below (a warning is also shown).
 unknown_status_threshold_days = 7
-unknown_status_reason = "Sitting in an unrecognized status for over a week"
+unknown_status_reason = "Sitting in an unrecognized status for more than {threshold}"
 unknown_status_next_action = "Check this candidate's status in Discovered and move them to the right stage."
 
 # Name used for rows with no Hiring Manager. This list goes to the office manager.
@@ -47,28 +51,28 @@ next_action = "Follow up by phone or text to lock in an interview slot, or close
 name = "New candidate"
 aliases = ["new", "new applicant"]
 threshold_days = 7
-reason = "Sitting in New Candidate for over a week"
+reason = "Sitting in New Candidate for more than {threshold}"
 next_action = "Screen the application and send the assessment, or reject."
 
 [[status]]
 name = "Send Assessment"
 aliases = ["assessment sent"]
 threshold_days = 7
-reason = "Assessment sent or pending for over a week"
+reason = "Assessment sent or pending for more than {threshold}"
 next_action = "Confirm the assessment was sent and nudge the candidate to complete it."
 
 [[status]]
 name = "Interview Scheduled"
 aliases = []
 threshold_days = 7
-reason = "In Interview Scheduled for over a week"
+reason = "In Interview Scheduled for more than {threshold}"
 next_action = "Confirm the interview happened and move to Offer or Rejected (or reschedule)."
 
 [[status]]
 name = "Offer Sent"
 aliases = ["offer extended"]
 threshold_days = 7
-reason = "Offer open for over a week with no decision"
+reason = "Offer open for more than {threshold} with no decision"
 next_action = "Follow up with the candidate on the offer and their timeline."
 
 [[status]]
